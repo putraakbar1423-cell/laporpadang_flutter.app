@@ -1,0 +1,215 @@
+╔══════════════════════════════════════════════════════════════════╗
+║              FIX: "This build uses a Java 8 JVM"                 ║
+╚══════════════════════════════════════════════════════════════════╝
+
+ERROR YANG ANDA ALAMI:
+════════════════════════════════════════════════════════════════════
+"Dependency requires at least JVM runtime version 11. 
+This build uses a Java 8 JVM."
+
+ROOT CAUSE:
+════════════════════════════════════════════════════════════════════
+Gradle masih menggunakan Java 8 meskipun Java 17 mungkin sudah 
+terinstall di sistem. Gradle perlu diberitahu untuk menggunakan 
+Java 17 secara eksplisit.
+
+SOLUSI LENGKAP:
+════════════════════════════════════════════════════════════════════
+
+OPSI 1: AUTOMATIC FIX (REKOMENDASI - PALING MUDAH)
+════════════════════════════════════════════════════════════════════
+
+Script ini akan otomatis:
+1. Deteksi Java 17 di sistem
+2. Update gradle.properties dengan path Java 17
+3. Clean semua cache
+4. Setup ulang project
+
+JALANKAN:
+
+cd d:\latihan_flutter\padang\laporpadang1
+.\detect_and_fix.bat
+
+CATATAN:
+- Jika Java 17 BELUM terinstall, script akan memberi tahu dan 
+  memberikan link download
+- Jika Java 17 SUDAH terinstall, script akan otomatis fix
+
+════════════════════════════════════════════════════════════════════
+
+OPSI 2: INSTALL JAVA 17 DULU (JIKA BELUM ADA)
+════════════════════════════════════════════════════════════════════
+
+CEK APAKAH JAVA 17 SUDAH ADA:
+
+Di PowerShell, coba:
+
+java -version
+
+JIKA MENUNJUKKAN "1.8" atau "java version 1.8":
+→ Java 17 belum terinstall, lanjut install
+
+JIKA MENUNJUKKAN "17.0.x":
+→ Java 17 sudah ada, tapi Gradle tidak menggunakannya
+→ Lanjut ke OPSI 1 (detect_and_fix.bat)
+
+────────────────────────────────────────────────────────────────────
+
+CARA INSTALL JAVA 17:
+────────────────────────────────────────────────────────────────────
+
+1. DOWNLOAD:
+   https://adoptium.net/temurin/releases/?version=17
+   
+   Atau direct link:
+   https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.13%2B11/OpenJDK17U-jdk_x64_windows_hotspot_17.0.13_11.msi
+
+2. INSTALL:
+   - Klik 2x file .msi
+   - Next → Next → Install → Finish
+
+3. SET ENVIRONMENT (PowerShell as Admin):
+   
+   Klik kanan Start → Windows PowerShell (Admin)
+   
+   cd d:\latihan_flutter\padang\laporpadang1
+   .\set_java17_permanent.ps1
+   
+4. RESTART TERMINAL (tutup dan buka baru)
+
+5. VERIFIKASI:
+   
+   java -version
+   
+   Harus menunjukkan: "17.0.x"
+
+6. LANJUT KE OPSI 1:
+   
+   .\detect_and_fix.bat
+
+════════════════════════════════════════════════════════════════════
+
+OPSI 3: MANUAL FIX (JIKA SCRIPT GAGAL)
+════════════════════════════════════════════════════════════════════
+
+1. CARI PATH JAVA 17:
+
+   Common paths:
+   C:\Program Files\Eclipse Adoptium\jdk-17.0.13.11-hotspot
+   C:\Program Files\Java\jdk-17
+
+2. EDIT FILE gradle.properties:
+
+   Buka: d:\latihan_flutter\padang\laporpadang1\android\gradle.properties
+   
+   Tambahkan di baris paling bawah:
+   
+   org.gradle.java.home=C:\\Program Files\\Eclipse Adoptium\\jdk-17.0.13.11-hotspot
+   
+   PENTING: Gunakan double backslash (\\)
+
+3. CLEAN & REBUILD:
+
+   cd d:\latihan_flutter\padang\laporpadang1
+   flutter clean
+   cd android
+   .\gradlew clean --no-daemon
+   cd ..
+   flutter pub get
+
+4. TEST:
+
+   flutter run
+
+════════════════════════════════════════════════════════════════════
+
+VERIFIKASI GRADLE MENGGUNAKAN JAVA 17:
+════════════════════════════════════════════════════════════════════
+
+Setelah menjalankan fix, cek apakah Gradle sudah menggunakan Java 17:
+
+cd d:\latihan_flutter\padang\laporpadang1\android
+.\gradlew --version
+
+Output harus menunjukkan:
+------------------------------------------------------------
+Gradle 8.10.2
+------------------------------------------------------------
+...
+JVM:          17.0.13 (Eclipse Adoptium 17.0.13+11)
+...
+
+Jika masih menunjukkan JVM 1.8, berarti gradle.properties belum 
+terbaca. Coba restart IDE atau terminal.
+
+════════════════════════════════════════════════════════════════════
+
+TROUBLESHOOTING:
+════════════════════════════════════════════════════════════════════
+
+ERROR: "Java 17 TIDAK DITEMUKAN"
+SOLUSI: Install Java 17 dulu (lihat OPSI 2)
+
+ERROR: "Could not find or load main class org.gradle.wrapper.GradleWrapperMain"
+SOLUSI: 
+  cd android
+  .\gradlew wrapper --gradle-version=8.10.2 --distribution-type=all
+  cd ..
+
+ERROR: Masih pakai Java 8 setelah fix
+SOLUSI:
+  1. Cek isi file gradle.properties, pastikan ada:
+     org.gradle.java.home=C:\\Path\\To\\Java17
+  2. Restart IDE (Android Studio / VS Code)
+  3. Hapus .gradle cache:
+     rmdir /s /q android\.gradle
+  4. Coba lagi
+
+ERROR: "execution policy" di PowerShell
+SOLUSI:
+  Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+════════════════════════════════════════════════════════════════════
+
+QUICK COMMAND SUMMARY:
+════════════════════════════════════════════════════════════════════
+
+# 1. Detect and fix (RECOMMENDED)
+cd d:\latihan_flutter\padang\laporpadang1
+.\detect_and_fix.bat
+
+# 2. Jika berhasil, test:
+flutter run
+
+# 3. Atau build APK:
+flutter build apk --debug
+
+════════════════════════════════════════════════════════════════════
+
+FILE BANTUAN:
+════════════════════════════════════════════════════════════════════
+
+detect_and_fix.bat          → AUTO FIX (PAKAI INI!)
+force_java17.bat            → Force Gradle pakai Java 17
+set_java17_permanent.ps1    → Set Java 17 permanent (as Admin)
+check_requirements.bat      → Cek Java/Flutter/SDK
+FIX_JAVA8_ERROR.txt         → File ini
+START_HERE.md               → Panduan lengkap install Java 17
+
+════════════════════════════════════════════════════════════════════
+
+NEXT STEP:
+════════════════════════════════════════════════════════════════════
+
+JALANKAN INI SEKARANG:
+
+.\detect_and_fix.bat
+
+Script akan:
+- Auto detect Java 17 (atau beri tahu jika belum install)
+- Update gradle.properties
+- Clean cache
+- Setup project
+- Siap untuk flutter run
+
+════════════════════════════════════════════════════════════════════

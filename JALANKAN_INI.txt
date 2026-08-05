@@ -1,0 +1,141 @@
+=============================================
+  LAPORPADANG - BUILD & INSTALL KE HP
+=============================================
+
+IP HP: 10.199.6.231 ✓
+
+⚠️ DISK D: PENUH! (Hanya 1.4GB free)
+✓ Solusi: Build/Run di Drive C: (10GB free)
+
+FITUR YANG DINONAKTIFKAN (temporary):
+✓ speech_to_text - Voice input disabled
+✓ google_maps_flutter - Map picker disabled
+
+User masih bisa input laporan secara manual!
+
+=============================================
+  CARA TERCEPAT - RUN LANGSUNG KE HP
+=============================================
+
+RECOMMENDED untuk testing:
+
+1. PERSIAPAN HP (sekali saja):
+   - Settings > Developer Options
+   - Enable "USB Debugging"
+   - Enable "Wireless Debugging" (jika ada)
+
+2. CONNECT HP:
+   Cara termudah - via USB dulu:
+   a. Hubungkan HP ke PC via USB
+   b. Jalankan: adb tcpip 5555
+   c. Cabut USB
+   d. Jalankan: adb connect 10.199.6.231:5555
+
+3. RUN KE HP:
+   Double-click: RUN_KE_HP.bat
+
+   App akan running di HP dalam 5 menit!
+   Hot reload aktif (perubahan code langsung update)
+
+
+=============================================
+  CARA ALTERNATIF - BUILD APK DULU
+=============================================
+
+Untuk APK permanen:
+
+1. BUILD APK:
+   Double-click: BUILD_DI_C.bat
+   
+   Output: d:\latihan_flutter\padang\laporpadang1\app-debug.apk
+
+2. INSTALL KE HP:
+   
+   Option A - Via WiFi:
+   - Connect HP (lihat cara di atas)
+   - Double-click: INSTALL_KE_HP.bat
+   
+   Option B - Copy Manual:
+   - Copy app-debug.apk ke HP
+   - Tap APK di HP
+   - Allow "Install from Unknown Sources"
+   - Install
+
+
+=============================================
+  JIKA DISK D: MASIH PENUH
+=============================================
+
+Jalankan dulu: BERSIHKAN_DISK.bat
+- Hapus Flutter cache (~500MB)
+- Hapus Gradle cache (~2GB)
+- Free up space
+
+
+=============================================
+  INSTALL KE HP
+=============================================
+
+Via WiFi (ADB):
+   adb connect 10.199.6.231:5555
+   adb install app-debug.apk
+
+Via USB:
+   adb install app-debug.apk
+
+Copy Manual:
+   Copy APK ke HP > Tap > Install
+
+
+=============================================
+  WAKTU
+=============================================
+
+RUN_KE_HP.bat (Run langsung):
+- Copy project: 1-2 menit
+- First run: 3-5 menit
+- Subsequent: Instant (hot reload)
+
+BUILD_DI_C.bat (Build APK):
+- Copy project: 1-2 menit
+- Build: 2-3 menit
+- Install: 30 detik
+- Total: ~5-7 menit
+
+
+=============================================
+  TROUBLESHOOTING
+=============================================
+
+Q: adb command not found?
+A: Install Android Platform Tools dulu
+   https://developer.android.com/studio/releases/platform-tools
+
+Q: HP tidak terdeteksi?
+A: - Check USB Debugging enabled
+   - Check di WiFi yang sama
+   - Allow "USB debugging" popup di HP
+
+Q: Masih disk full?
+A: Jalankan BERSIHKAN_DISK.bat
+   Atau pakai RUN_KE_HP.bat (tidak perlu build)
+
+
+=============================================
+  JALANKAN INI SEKARANG
+=============================================
+
+TERCEPAT (Recommended):
+   1. adb connect 10.199.6.231:5555
+   2. Double-click: RUN_KE_HP.bat
+
+ATAU BUILD APK:
+   1. Double-click: BUILD_DI_C.bat
+   2. Double-click: INSTALL_KE_HP.bat
+
+
+PANDUAN LENGKAP: Baca PANDUAN_INSTALL_HP.txt
+
+APP AKAN RUNNING DI HP!
+
+=============================================

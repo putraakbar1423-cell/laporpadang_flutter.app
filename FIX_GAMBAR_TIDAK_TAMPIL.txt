@@ -1,0 +1,206 @@
+=============================================
+  FIX: GAMBAR TIDAK TAMPIL
+=============================================
+
+MASALAH:
+Gambar dari backend tidak muncul di aplikasi Flutter
+
+PENYEBAB:
+Backend Laravel mengirim relative path (misal: "storage/reports/image.jpg")
+Flutter butuh full URL (misal: "http://10.199.6.231:8000/storage/reports/image.jpg")
+
+SOLUSI:
+✓ Sudah difix dengan ImageHelper
+
+=============================================
+  YANG SUDAH DIPERBAIKI
+=============================================
+
+1. Created: lib/core/utils/image_helper.dart
+   - Convert relative path → full URL
+   - Base URL: http://10.199.6.231:8000
+
+2. Updated:
+   - lib/core/widgets/report_card.dart
+   - lib/screens/report_detail_screen.dart
+   - lib/screens/home_screen.dart (avatar)
+   - lib/screens/profile_screen.dart (avatar)
+
+3. Added loading indicators:
+   - CircularProgressIndicator saat gambar loading
+   - Error placeholder jika gambar gagal load
+
+
+=============================================
+  CARA KERJA
+=============================================
+
+SEBELUM (Error):
+Backend response: {
+  "images": ["storage/reports/12345.jpg"]
+}
+
+Flutter coba load: "storage/reports/12345.jpg" ❌
+Result: Network error - invalid URL
+
+SESUDAH (Fixed):
+Backend response: {
+  "images": ["storage/reports/12345.jpg"]
+}
+
+ImageHelper convert ke:
+  "http://10.199.6.231:8000/storage/reports/12345.jpg" ✓
+
+Flutter load gambar: SUCCESS!
+
+
+=============================================
+  PERSYARATAN BACKEND
+=============================================
+
+1. STORAGE LINK HARUS DI-CREATE:
+   cd d:\latihan_flutter\padang\laporpadang
+   php artisan storage:link
+
+   Ini membuat symlink:
+   public/storage → storage/app/public
+
+2. GAMBAR HARUS DISIMPAN DI:
+   storage/app/public/reports/
+
+3. RESPONSE API HARUS FORMAT:
+   {
+     "data": {
+       "images": [
+         "storage/reports/filename.jpg",
+         "storage/reports/filename2.jpg"
+       ]
+     }
+   }
+
+4. FILE PERMISSIONS (Linux/Mac):
+   chmod -R 755 storage
+   chmod -R 755 bootstrap/cache
+
+
+=============================================
+  TEST GAMBAR
+=============================================
+
+1. Upload gambar via app
+2. Check file tersimpan:
+   d:\latihan_flutter\padang\laporpadang\storage\app\public\reports\
+
+3. Test akses via browser:
+   http://10.199.6.231:8000/storage/reports/filename.jpg
+
+4. Jika 404 Not Found:
+   - Run: php artisan storage:link
+   - Restart Laravel server
+
+5. Jika Forbidden:
+   - Check file permissions
+   - chmod 755 storage/app/public/reports/
+
+
+=============================================
+  TROUBLESHOOTING
+=============================================
+
+Q: Gambar masih tidak muncul?
+A: 1. Check backend running: http://10.199.6.231:8000
+   2. Check storage link: ls -la public/storage
+   3. Check file ada: ls storage/app/public/reports/
+   4. Test URL di browser:
+      http://10.199.6.231:8000/storage/reports/test.jpg
+
+Q: Error "NetworkImage failed to load"?
+A: - Check IP backend correct: 10.199.6.231
+   - Check port: 8000
+   - Check HP & backend di WiFi sama
+   - Check firewall allow port 8000
+
+Q: Loading indicator muncul terus?
+A: - Gambar terlalu besar (compress di backend)
+   - Connection slow
+   - Backend timeout
+
+Q: Placeholder muncul terus (errorBuilder)?
+A: - URL salah
+   - File tidak ada di storage
+   - CORS blokir request
+   - Backend return 404
+
+
+=============================================
+  JIKA GANTI IP BACKEND
+=============================================
+
+Edit file: lib/core/utils/image_helper.dart
+
+Line 3:
+  static const String _baseUrl = 'http://10.199.6.231:8000';
+
+Ganti dengan IP baru:
+  static const String _baseUrl = 'http://NEW_IP:8000';
+
+Rebuild app.
+
+
+=============================================
+  FORMAT URL YANG DIDUKUNG
+=============================================
+
+ImageHelper.getFullImageUrl() support:
+
+Input                              → Output
+────────────────────────────────────────────────────────────
+"storage/reports/img.jpg"          → "http://10.199.6.231:8000/storage/reports/img.jpg"
+"/storage/reports/img.jpg"         → "http://10.199.6.231:8000/storage/reports/img.jpg"
+"http://example.com/img.jpg"       → "http://example.com/img.jpg" (unchanged)
+"https://cdn.example.com/img.jpg"  → "https://cdn.example.com/img.jpg" (unchanged)
+
+
+=============================================
+  BACKEND CODE REFERENCE
+=============================================
+
+Laravel Controller (contoh):
+
+use Illuminate\Support\Facades\Storage;
+
+class ReportController extends Controller
+{
+    public function store(Request $request)
+    {
+        // Upload image
+        $path = $request->file('image')->store('reports', 'public');
+        
+        // Save to database
+        $report = Report::create([
+            'title' => $request->title,
+            'images' => ['storage/' . $path], // Important: prefix with 'storage/'
+        ]);
+        
+        return response()->json(['data' => $report]);
+    }
+}
+
+
+=============================================
+  SUMMARY
+=============================================
+
+✓ ImageHelper created
+✓ All image widgets updated
+✓ Loading indicators added
+✓ Error handling improved
+
+GAMBAR SEKARANG AKAN TAMPIL!
+
+Syarat:
+1. Backend running di 10.199.6.231:8000
+2. php artisan storage:link sudah dijalankan
+3. File gambar ada di storage/app/public/reports/
+
+=============================================

@@ -1,0 +1,243 @@
+╔══════════════════════════════════════════════════════════════════╗
+║         JAVA 17 BELUM TERINSTALL - CARA INSTALL LENGKAP         ║
+╚══════════════════════════════════════════════════════════════════╝
+
+PROBLEM:
+════════════════════════════════════════════════════════════════════
+Script detect_and_fix.bat tidak menemukan Java 17 di sistem.
+
+Kemungkinan:
+1. File .msi sudah didownload TAPI BELUM DIINSTALL
+2. Java 17 terinstall di lokasi yang tidak standard
+
+SOLUSI:
+════════════════════════════════════════════════════════════════════
+
+LANGKAH 1: CEK STATUS JAVA
+════════════════════════════════════════════════════════════════════
+
+Di PowerShell, jalankan:
+
+java -version
+
+HASIL:
+  "java version 1.8.0_xxx" → Java 17 BELUM terinstall
+  "openjdk version 17.0.x" → Java 17 SUDAH terinstall
+
+════════════════════════════════════════════════════════════════════
+
+JIKA JAVA 17 BELUM TERINSTALL:
+════════════════════════════════════════════════════════════════════
+
+STEP A: CARI FILE .MSI YANG SUDAH DIDOWNLOAD
+────────────────────────────────────────────────────────────────────
+
+1. Buka File Explorer (Win + E)
+
+2. Buka folder Downloads:
+   C:\Users\[your_username]\Downloads
+
+3. Cari file bernama:
+   OpenJDK17U-jdk_x64_windows_hotspot_17.0.13_11.msi
+   
+   Atau file lain yang mirip dengan kata "jdk-17" atau "java-17"
+
+4. Jika TIDAK ADA, download ulang:
+   https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.13%2B11/OpenJDK17U-jdk_x64_windows_hotspot_17.0.13_11.msi
+
+STEP B: INSTALL FILE .MSI
+────────────────────────────────────────────────────────────────────
+
+1. KLIK 2X file .msi yang sudah didownload
+
+2. Muncul installer wizard, klik:
+   Next
+
+3. Pilih lokasi install (default OK):
+   C:\Program Files\Eclipse Adoptium\jdk-17.0.13.11-hotspot\
+   
+   ATAU pilih lokasi lain yang mudah diingat, contoh:
+   C:\Java\jdk-17
+
+4. Klik: Next
+
+5. Klik: Install
+
+6. Tunggu sampai selesai (1-2 menit)
+
+7. Klik: Finish
+
+STEP C: VERIFIKASI INSTALASI
+────────────────────────────────────────────────────────────────────
+
+1. Buka PowerShell BARU (tutup yang lama, buka baru)
+
+2. Jalankan:
+   
+   java -version
+
+3. Jika MASIH menunjukkan Java 8:
+   → Environment belum di-set
+   → Lanjut ke STEP D
+
+4. Jika SUDAH menunjukkan Java 17:
+   → Lompat ke STEP E
+
+STEP D: SET ENVIRONMENT VARIABLES
+────────────────────────────────────────────────────────────────────
+
+1. Klik kanan Start menu
+
+2. Pilih: Windows PowerShell (Admin)
+
+3. Ketik "Yes" di dialog
+
+4. Jalankan:
+   
+   cd d:\latihan_flutter\padang\laporpadang1
+   .\set_java17_permanent.ps1
+
+5. Jika error "execution policy":
+   
+   Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+   
+   Lalu coba lagi step 4
+
+6. Tunggu sampai selesai
+
+7. TUTUP SEMUA TERMINAL
+
+8. Buka terminal BARU, verifikasi:
+   
+   java -version
+   
+   Harus menunjukkan: "17.0.x"
+
+STEP E: JALANKAN AUTO FIX
+────────────────────────────────────────────────────────────────────
+
+cd d:\latihan_flutter\padang\laporpadang1
+.\detect_and_fix.bat
+
+STEP F: TEST RUN
+────────────────────────────────────────────────────────────────────
+
+flutter run
+
+════════════════════════════════════════════════════════════════════
+
+JIKA JAVA 17 SUDAH TERINSTALL (java -version = 17.x):
+════════════════════════════════════════════════════════════════════
+
+Berarti Java 17 terinstall di lokasi yang tidak standard.
+
+OPSI A: CARI PATH JAVA 17 OTOMATIS
+────────────────────────────────────────────────────────────────────
+
+Di PowerShell:
+
+# Cari di semua lokasi umum
+dir "C:\Program Files" -Recurse -Directory -Filter "jdk-17*" -ErrorAction SilentlyContinue | Select-Object FullName
+
+# Atau cek where java
+where.exe java
+
+Catat PATH yang ditemukan, contoh:
+C:\Program Files\Java\jdk-17.0.9
+
+OPSI B: SET MANUAL KE GRADLE
+────────────────────────────────────────────────────────────────────
+
+Jalankan script ini yang akan minta Anda input path:
+
+cd d:\latihan_flutter\padang\laporpadang1
+.\set_java_manual.bat
+
+Script akan minta Anda masukkan path Java 17, contoh:
+C:\Program Files\Java\jdk-17.0.9
+
+Lalu otomatis update gradle.properties
+
+OPSI C: EDIT MANUAL FILE gradle.properties
+────────────────────────────────────────────────────────────────────
+
+1. Buka file:
+   d:\latihan_flutter\padang\laporpadang1\android\gradle.properties
+
+2. Scroll ke paling bawah
+
+3. Tambahkan baris baru (ganti PATH sesuai instalasi Anda):
+   
+   org.gradle.java.home=C:\\Program Files\\Java\\jdk-17.0.9
+   
+   PENTING: Gunakan DOUBLE BACKSLASH (\\)
+
+4. Save file
+
+5. Clean dan rebuild:
+   
+   cd d:\latihan_flutter\padang\laporpadang1
+   flutter clean
+   cd android
+   .\gradlew clean --no-daemon
+   cd ..
+   flutter pub get
+
+6. Test:
+   
+   flutter run
+
+════════════════════════════════════════════════════════════════════
+
+TROUBLESHOOTING:
+════════════════════════════════════════════════════════════════════
+
+Q: File .msi tidak bisa diinstall, error "another version"
+A: Uninstall Java 8 dulu dari Control Panel → Programs
+
+Q: Setelah install masih tidak terdeteksi
+A: 1. Restart komputer
+   2. Cek lagi java -version
+
+Q: Script set_java17_permanent.ps1 error
+A: Run PowerShell as Admin, set execution policy dulu
+
+Q: Masih bingung dimana Java 17 terinstall
+A: Cek di Windows Apps & Features:
+   Settings → Apps → Cari "Java" atau "Adoptium"
+   Akan muncul lokasi instalasi
+
+════════════════════════════════════════════════════════════════════
+
+RINGKASAN COMMAND:
+════════════════════════════════════════════════════════════════════
+
+# 1. Cek Java version
+java -version
+
+# 2. Jika Java 8, install Java 17 (klik 2x file .msi)
+
+# 3. Set environment (PowerShell as Admin)
+cd d:\latihan_flutter\padang\laporpadang1
+.\set_java17_permanent.ps1
+
+# 4. Restart terminal, cek lagi
+java -version
+
+# 5. Auto fix
+.\detect_and_fix.bat
+
+# 6. Test
+flutter run
+
+════════════════════════════════════════════════════════════════════
+
+SCRIPT YANG TERSEDIA:
+════════════════════════════════════════════════════════════════════
+
+detect_and_fix.bat          → Auto detect & fix (coba ini dulu)
+set_java_manual.bat         → Set path Java 17 manual (baru!)
+set_java17_permanent.ps1    → Set environment permanent (as Admin)
+INSTALL_JAVA17_SEKARANG.txt → File ini
+
+════════════════════════════════════════════════════════════════════
